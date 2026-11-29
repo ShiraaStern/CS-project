@@ -1,5 +1,6 @@
-﻿using DO;
-using DalApi;
+﻿using DalApi;
+using DO;
+using System.Linq;
 using System.Reflection;
 using Tools;
 namespace Dal;
@@ -12,7 +13,7 @@ internal class QuestionForStudentImplementation : IQuestionForStudent
         string func = MethodBase.GetCurrentMethod()!.Name;
         LogManager.WriteLog(project, func, "Start");
 
-        if (DataSource.QuestionForStudents.Exists(s =>
+        if (DataSource.QuestionForStudents.Any(s =>
                 s?.StudentId == item.StudentId &&
                 s?.TestId == item.TestId &&
                 s?.QuestionId == item.QuestionId))
@@ -30,7 +31,7 @@ internal class QuestionForStudentImplementation : IQuestionForStudent
 
     public QuestionForStudent? Read(int id)
     {
-    
+
         string project = MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!;
         string func = MethodBase.GetCurrentMethod()!.Name;
 
@@ -45,18 +46,28 @@ internal class QuestionForStudentImplementation : IQuestionForStudent
         LogManager.WriteLog(project, func, "End");
         return result;
 
-    }    
+    }
 
-    public List<QuestionForStudent> ReadAll()
+    public List<QuestionForStudent?> ReadAll(Func<QuestionForStudent, bool>? filter = null)
     {
         string project = MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!;
         string func = MethodBase.GetCurrentMethod()!.Name;
         LogManager.WriteLog(project, func, "Start");
-        List<QuestionForStudent> result = new List<QuestionForStudent>(DataSource.QuestionForStudents);
+
+
+        List<QuestionForStudent?> result = filter == null
+          ? DataSource.QuestionForStudents.Select(item => item).ToList()
+          : DataSource.QuestionForStudents.Where(item => item != null && filter(item)).ToList();
+
         LogManager.WriteLog(project, func, "End");
 
         return result;
 
+    }
+
+    public QuestionForStudent? Read(Func<QuestionForStudent, bool> filter)
+    {
+        return DataSource.QuestionForStudents.FirstOrDefault(filter);
     }
 
     public void Update(QuestionForStudent item)

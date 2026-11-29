@@ -8,5 +8,7 @@ public interface ICrud<T>
     void Update(T item); //Updates entity object
     void Delete(int id); //Deletes an object by its Id
 
+    T? Read(Func<T, bool> filter);
+
 }
 

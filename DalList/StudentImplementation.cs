@@ -72,12 +72,17 @@ internal class StudentImplementation : IStudent
         LogManager.WriteLog(project, func, "Start");
 
         List<Student?> result = filter == null
-     ? DataSource.Students.Select(item => item).ToList()
-     : DataSource.Students.Where(filter).ToList();
+       ?DataSource.Students.Select(item => item).ToList()
+       :DataSource.Students.Where(item => item != null && filter(item)).ToList();
 
         LogManager.WriteLog(project, func, $"End, {result.Count} items returned");
 
         return result;
+    }
+
+    public Student? Read(Func<Student, bool> filter)
+    {
+        return DataSource.Students.FirstOrDefault(filter);
     }
 
     public void Update(Student item)
