@@ -60,18 +60,26 @@ internal class QuestionImplementation : IQuestion
         return result;
     }
 
-    public List<Question> ReadAll()
+    public List<Question?> ReadAll(Func<Question, bool>? filter = null)
     {
         string project = MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!;
         string func = MethodBase.GetCurrentMethod()!.Name;
 
         LogManager.WriteLog(project, func, "Start");
 
-        List<Question> result = new List<Question>(DataSource.Questions);
+        List<Question?> result = filter == null
+          ? DataSource.Questions.Select(item => item).ToList()
+          : DataSource.Questions.Where(item => item != null && filter(item)).ToList();
+
 
         LogManager.WriteLog(project, func, $"End, {result.Count} items returned");
 
         return result;
+    }
+
+    public Question? Read(Func<Question, bool> filter)
+    {
+        return DataSource.Questions.FirstOrDefault(filter);
     }
 
     public void Update(Question item)

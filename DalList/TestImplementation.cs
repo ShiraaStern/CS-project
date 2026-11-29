@@ -1,7 +1,8 @@
-﻿using DO;
-using DalApi;
-using Tools;
+﻿using DalApi;
+using DO;
+using System.Linq;
 using System.Reflection;
+using Tools;
 
 namespace Dal;
 
@@ -60,18 +61,26 @@ internal class TestImplementation : ITest
         return result;
     }
 
-    public List<Test> ReadAll()
+    public List<Test?> ReadAll(Func<Test, bool>? filter = null)
     {
         string project = MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!;
         string func = MethodBase.GetCurrentMethod()!.Name;
 
         LogManager.WriteLog(project, func, "Start");
 
-        List<Test> result = new List<Test>(DataSource.Tests);
+        List<Test?> result = filter == null
+          ? DataSource.Tests.Select(item => item).ToList()
+          : DataSource.Tests.Where(item => item != null && filter(item)).ToList();
 
         LogManager.WriteLog(project, func, $"End, {result.Count} items returned");
 
         return result;
+    }
+
+
+    public Test? Read(Func<Test, bool> filter)
+    {
+        return DataSource.Tests.FirstOrDefault(filter);
     }
 
     public void Update(Test item)

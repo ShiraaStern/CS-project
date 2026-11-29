@@ -90,9 +90,9 @@ public static class Initialization
             }
         }
     }    
-    public static void Initialize(IDal dal)
+    public static void Initialize()
     {
-        s_dal = dal;
+        s_dal = DalApi.Factory.Get;
         createQuestions();
         createAnswers();
         createTests();

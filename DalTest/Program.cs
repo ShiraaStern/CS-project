@@ -1,5 +1,4 @@
-﻿using Dal;
-using DalApi;
+﻿using DalApi;
 using DO;
 using Tools;
 using System.Reflection;
@@ -8,13 +7,13 @@ namespace DalTest
 {
     class Program
     {
-        private static readonly IDal s_dal = new DalList();
+        private static readonly IDal s_dal = DalApi.Factory.Get;
 
         static void Main(string[] args)
         {
             try
             {
-                Initialization.Initialize(s_dal);
+                Initialization.Initialize();
 
                 int input = -1;
                 while (input != 0)
