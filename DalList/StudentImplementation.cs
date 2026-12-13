@@ -7,6 +7,10 @@ namespace Dal;
 
 internal class StudentImplementation : IStudent
 {
+    public int GetCode(int id, int testId)
+    {
+        return (id % 10000) * 1000 + testId;
+    }
     public int Create(Student item)
     {
         string project = MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!;
@@ -14,17 +18,19 @@ internal class StudentImplementation : IStudent
 
         LogManager.WriteLog(project, func, $"Start, id = {item.Id}");
 
-        if (DataSource.Students.Any(s => s?.Id == item.Id))
+        int code = GetCode(item.Id, item.TestId);
+
+        if (DataSource.Students.Any(s => s?.Code == code))
         {
-            LogManager.WriteLog(project, func, $"Student with id {item.Id} already exists");
-            throw new DalAlreadyExistsException($"Student with id {item.Id} already exists.");
+            LogManager.WriteLog(project, func, $"Student with code {code} already exists");
+            throw new DalAlreadyExistsException($"Student with code {code} already exists.");
         }
+        DataSource.Students.Add(item with { Code = code });
 
-        DataSource.Students.Add(item);
+        LogManager.WriteLog(project, func, $"End, student created with code {code}");
 
-        LogManager.WriteLog(project, func, $"End, student created with Id {item.Id}");
+        return code;
 
-        return item.Id;
     }
 
     public void Delete(int id)
@@ -54,7 +60,7 @@ internal class StudentImplementation : IStudent
 
         LogManager.WriteLog(project, func, $"Start, id = {id}");
 
-        Student? result = DataSource.Students.FirstOrDefault(s => s?.Id == id);
+        Student? result = DataSource.Students.FirstOrDefault(s => s?.Code == id);
 
         if (result == null)
             LogManager.WriteLog(project, func, $"Student with id {id} was not found");
@@ -72,8 +78,8 @@ internal class StudentImplementation : IStudent
         LogManager.WriteLog(project, func, "Start");
 
         List<Student?> result = filter == null
-       ?DataSource.Students.Select(item => item).ToList()
-       :DataSource.Students.Where(item => item != null && filter(item)).ToList();
+       ? DataSource.Students.Select(item => item).ToList()
+       : DataSource.Students.Where(item => item != null && filter(item)).ToList();
 
         LogManager.WriteLog(project, func, $"End, {result.Count} items returned");
 
@@ -85,24 +91,28 @@ internal class StudentImplementation : IStudent
         return DataSource.Students.FirstOrDefault(filter);
     }
 
-    public void Update(Student item)
+    
+
+public void Update(Student item)
     {
         string project = MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!;
         string func = MethodBase.GetCurrentMethod()!.Name;
 
-        LogManager.WriteLog(project, func, $"Start, id = {item.Id}");
+        int code = GetCode(item.Id, item.TestId);
 
-        Student? existing = Read(item.Id);
+        LogManager.WriteLog(project, func, $"Start, code = {code}");
+
+        Student? existing = Read(code);
 
         if (existing == null)
         {
-            LogManager.WriteLog(project, func, $"Student with id {item.Id} does not exist");
-            throw new DalDoesNotExistException($"Student with id {item.Id} does not exist.");
+            LogManager.WriteLog(project, func, $"Student with code {code} does not exist");
+            throw new DalDoesNotExistException($"Student with code {code} does not exist.");
         }
 
         DataSource.Students.Remove(existing);
-        DataSource.Students.Add(item);
+        DataSource.Students.Add(item with { Code = code });
 
-        LogManager.WriteLog(project, func, $"End, student {item.Id} updated");
+        LogManager.WriteLog(project, func, $"End, student {code} updated");
     }
-}
+    }

@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace BO;
 
-namespace BO
+public enum Subjects
 {
-    internal class Enums
-    {
-    }
+    Math,
+    English,
+    Tora,
+    History,
+    Geography
 }
