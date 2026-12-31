@@ -6,7 +6,7 @@ public interface ICrud<T>
 
     List<T?> ReadAll(Func<T, bool>? filter = null);
     void Update(T item); //Updates entity object
-    void Delete(int id); //Deletes an object by its Id
+    void Delete(int id); 
 
     T? Read(Func<T, bool> filter);
 
