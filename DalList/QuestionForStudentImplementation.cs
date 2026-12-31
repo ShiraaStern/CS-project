@@ -60,7 +60,7 @@ internal class QuestionForStudentImplementation : IQuestionForStudent
           : DataSource.QuestionForStudents.Where(item => item != null && filter(item)).ToList();
 
         LogManager.WriteLog(project, func, "End");
-
+int x=0;
         return result;
 
     }
