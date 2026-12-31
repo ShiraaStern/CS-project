@@ -1,0 +1,43 @@
+name: CI - Build and Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore DotNet2027_3956_5871.sln
+
+      - name: Build (Release)
+        run: dotnet build DotNet2027_3956_5871.sln --configuration Release --no-restore
+
+      - name: Run tests (if any test project exists)
+        shell: bash
+        run: |
+          # מריץ dotnet test רק אם קיים פרויקט בדיקות אמיתי (xunit / nunit / mstest)
+          if grep -rlE "Microsoft\.NET\.Test\.Sdk|xunit|NUnit|MSTest" --include=*.csproj . ; then
+            dotnet test DotNet2027_3956_5871.sln --configuration Release --no-build
+          else
+            echo "No unit-test project found - skipping dotnet test"
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: bin/
