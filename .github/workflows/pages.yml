@@ -42,34 +42,34 @@ jobs:
 
           mkdir -p docs
           cat > docs/docfx.json <<'JSON'
-{
-  "metadata": [
-    {
-      "src": [
-        { "src": "BL", "files": ["**/*.cs"] },
-        { "src": "DalFacede", "files": ["**/*.cs"] },
-        { "src": "DalList", "files": ["**/*.cs"] },
-        { "src": "Tools", "files": ["**/*.cs"] }
-      ],
-      "dest": "api"
-    }
-  ],
-  "build": {
-    "content": [
-      { "src": "api", "files": ["**/*.yml"] },
-      { "src": ".", "files": ["index.md"] }
-    ],
-    "dest": "_site",
-    "template": ["default"]
-  }
-}
-JSON
+          {
+            "metadata": [
+              {
+                "src": [
+                  { "src": "BL", "files": ["**/*.cs"] },
+                  { "src": "DalFacede", "files": ["**/*.cs"] },
+                  { "src": "DalList", "files": ["**/*.cs"] },
+                  { "src": "Tools", "files": ["**/*.cs"] }
+                ],
+                "dest": "api"
+              }
+            ],
+            "build": {
+              "content": [
+                { "src": "api", "files": ["**/*.yml"] },
+                { "src": ".", "files": ["index.md"] }
+              ],
+              "dest": "_site",
+              "template": ["default"]
+            }
+          }
+          JSON
 
           cat > docs/index.md <<'MD'
-# תיעוד הפרויקט
+          # תיעוד הפרויקט
 
-דף זה נבנה אוטומטית על ידי GitHub Actions.
-MD
+          דף זה נבנה אוטומטית על ידי GitHub Actions.
+          MD
 
           docfx docs/docfx.json || true
 
@@ -81,18 +81,18 @@ MD
             cp -r docs/_site/* _site/
           else
             cat > _site/index.html <<'HTML'
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <title>פרויקט C# - תיעוד</title>
-</head>
-<body>
-  <h1>פרויקט C# - תיעוד</h1>
-  <p>האתר נבנה אוטומטית על ידי GitHub Actions.</p>
-</body>
-</html>
-HTML
+            <!DOCTYPE html>
+            <html lang="he" dir="rtl">
+            <head>
+              <meta charset="utf-8">
+              <title>פרויקט C# - תיעוד</title>
+            </head>
+            <body>
+              <h1>פרויקט C# - תיעוד</h1>
+              <p>האתר נבנה אוטומטית על ידי GitHub Actions.</p>
+            </body>
+            </html>
+            HTML
           fi
           touch _site/.nojekyll
 
